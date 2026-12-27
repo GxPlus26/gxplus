@@ -1,0 +1,15 @@
+{
+  "name": "HeyObi Plus+",
+  "short_name": "HeyObi Plus+",
+  "lang": "it",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#f26a0a",
+  "icons": [
+    { "src": "icona192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icona512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

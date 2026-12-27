@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>HeyObi Plus+</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icona192.png">
+<link rel="apple-touch-icon" href="icona180.png">
+<meta name="theme-color" content="#f26a0a">
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#fff;color:#1d1d1b;font:18px/1.4 Arial,sans-serif;text-align:center}img{width:96px;border-radius:20px}button{margin-top:14px;padding:14px 26px;border:0;border-radius:10px;background:#f26a0a;color:#fff;font:700 18px Arial}</style>
+</head>
+<body>
+<div><img src="icona192.png" alt=""><p id="st">Apro HeyObi Plus+...</p><button id="ri" style="display:none" onclick="location.reload()">Riprova</button></div>
+<script>
+/* HeyObi Plus+ - ingresso su GitHub Pages. Qui non ci sono dati ne password: la pagina vera arriva dal progetto Google e resta in copia nel telefono.
+   Questo file si carica su GitHub UNA volta: le versioni nuove arrivano da sole. */
+(function() {
+  var GOOGLE = 'https://script.google.com/macros/s/AKfycbx7TNSTTRh31HOSYUZStsEYFfpTop0OCrYs7yYWh-rfp3UvNHr5StOQ_a7rBB2j7dMu/exec', K = 'hop_pagina';
+
+  /* rifa google.script.run: la pagina resta uguale a quella di Google. Tutto nel corpo della richiesta (niente password nell indirizzo) */
+  function chiama(nome, par, ok, ko) {
+    fetch(GOOGLE, { method: 'POST', credentials: 'omit', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ api: nome, p: par }) })
+      .then(function(r) { return r.json(); })
+      .then(function(d) { return { d: d }; }, function() { return { d: { errore: navigator.onLine === false ? 'Manca internet: controlla la connessione.' : 'Google non risponde: riprova tra poco.' } }; })
+      .then(function(x) { if (x.d && x.d.errore) { if (ko) ko(new Error(x.d.errore)); } else if (ok) ok(x.d ? x.d.valore : null); });
+  }
+  function corri(ok, ko) {
+    return new Proxy({}, { get: function(o, n) {
+      if (n === 'withSuccessHandler') return function(f) { return corri(f, ko); };
+      if (n === 'withFailureHandler') return function(f) { return corri(ok, f); };
+      return function() { chiama(String(n), Array.prototype.slice.call(arguments), ok, ko); };
+    } });
+  }
+  window.PONTE_HEYOBI = true;
+  window.google = { script: { run: corri(null, null), url: { getLocation: function(f) {
+    var p = {}; new URLSearchParams(location.search).forEach(function(v, k) { p[k] = v; }); f({ parameter: p, hash: '' });
+  } } } };
+
+  function copia() { try { var c = JSON.parse(localStorage.getItem(K) || 'null'); return c && c.v && c.html ? c : null; } catch (e) { return null; } }
+  function salva(x) { try { localStorage.setItem(K, JSON.stringify({ v: x.v, html: x.html })); return true; } catch (e) { return false; } }
+  function apri(html) {
+    var testa = '<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="robots" content="noindex">'
+      + '<link rel="manifest" href="manifest.json"><link rel="icon" href="icona192.png"><link rel="apple-touch-icon" href="icona180.png"><meta name="theme-color" content="#f26a0a">'
+      + '<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="HeyObi Plus+">';
+    document.open(); document.write(html.replace('<head>', function() { return '<head>' + testa; })); document.close();
+  }
+  /* la pagina e ferma (nessuno sta scrivendo o guardando un articolo)? Allora si puo ricaricare subito con la versione nuova */
+  function ferma() {
+    var vuoto = function(id) { var e = document.getElementById(id); return !e || !e.value; };
+    return vuoto('q') && vuoto('lc') && vuoto('lu') && vuoto('lp') && vuoto('dettaTx') && !document.body.classList.contains('ris') && !(document.activeElement && document.activeElement.tagName === 'INPUT');
+  }
+  var c = copia(), t0 = Date.now();
+  chiama('pagina', [c ? c.v : ''], function(x) {
+    if (!x || !x.html) return;
+    var ok = salva(x);
+    if (!c) { apri(x.html); return; }
+    if (ok && Date.now() - t0 < 15000 && ferma()) location.reload();   /* se no la versione nuova si vede alla prossima apertura */
+  }, function(e) {
+    if (c) return;
+    document.getElementById('st').textContent = e.message; document.getElementById('ri').style.display = '';
+  });
+  if (c) setTimeout(function() { apri(c.html); }, 0);
+})();
+</script>
+</body>
+</html>
